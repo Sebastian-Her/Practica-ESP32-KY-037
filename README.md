@@ -79,23 +79,7 @@ const char* password = "CONTRASEÑA_DEL_WIFI";
 
 ---
 
-## Estructura sugerida del repositorio
 
-```text
-├── esp32_ky037_wifi/
-│   └── esp32_ky037_wifi.ino   # Código fuente completo (sensor + LED + servidor web)
-└── README.md                  # Documentación del proyecto
-```
-
----
-
-## Posibles mejoras futuras
-
-* Actualizar los datos en la página web mediante `fetch()` / JSON asíncrono en lugar de recargar la página completa con `<meta http-equiv='refresh'>`.
-* Agregar marca de tiempo (NTP) para registrar la hora exacta de cada evento de sonido.
-* Enviar alertas remotas mediante MQTT o notificaciones webhook.
-
----
 
 ## Licencia
 
