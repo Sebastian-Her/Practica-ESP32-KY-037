@@ -24,6 +24,8 @@ El sistema opera de manera progresiva y no bloqueante (usando `millis()`):
 
 ## Diagrama de conexiones
 
+### Tabla de pines
+
 | Pin del KY-037 | Pin en el ESP32 | Tipo de señal | Descripción |
 | :--- | :--- | :--- | :--- |
 | **`AO`** | **`GPIO 34`** | Entrada Analógica (ADC1) | Entrega voltaje proporcional a la intensidad del sonido. |
@@ -31,6 +33,52 @@ El sistema opera de manera progresiva y no bloqueante (usando `millis()`):
 | **`+`** | **`3V3`** | Alimentación (`3.3 V`) | Voltaje de operación seguro para la lógica del ESP32. |
 | **`DO`** | **`GPIO 27`** | Entrada Digital | Estado `0` o `1` según el umbral del potenciómetro azul. |
 | *(LED interno)* | **`GPIO 2`** | Salida Digital | LED integrado en la placa; enciende al detectar un aplauso. |
+
+### Esquema físico de cableado
+
+```text
+      Módulo KY-037                              Placa ESP32 (DevKit V1)
+  +-------------------+                    +---------------------------------+
+  |   ( Micrófono )   |                    |             [USB]               |
+  |                   |                    |                                 |
+  |   [Potenciómetro] |                    |  3V3  [o] <-----------------+   |
+  |                   |                    |  GND  [o] <---------------+ |   |
+  |  AO   G   +   DO  |                    |  ...                      | |   |
+  +--+----+---+---+---+                    |  D34  [o] <---+           | |   |
+     |    |   |   |                        |  ...          |           | |   |
+     |    |   |   +------------------------|->D27  [o]     |           | |   |
+     |    |   +----------------------------|---------------+-----------+ |   |
+     |    +--------------------------------|---------------+-------------+   |
+     +-------------------------------------|---------------+                 |
+                                           |               [LED Azul: GPIO 2]|
+                                           +---------------------------------+
+```
+
+### Diagrama de bloques (renderizado en GitHub)
+
+```mermaid
+flowchart LR
+    subgraph KY037["Módulo KY-037"]
+        AO["Pin AO (Analógico)"]
+        GND_S["Pin G (Tierra)"]
+        VCC_S["Pin + (Alimentación)"]
+        DO["Pin DO (Digital)"]
+    end
+
+    subgraph ESP32["Placa ESP32"]
+        GPIO34["GPIO 34 (ADC1)"]
+        GND_E["GND"]
+        V33["3V3"]
+        GPIO27["GPIO 27"]
+        LED["LED Integrado (GPIO 2)"]
+    end
+
+    AO -->|"Señal de sonido (0-4095)"| GPIO34
+    GND_S ---|"Tierra común"| GND_E
+    VCC_S ---|"3.3 V"| V33
+    DO -->|"Umbral digital (0/1)"| GPIO27
+    GPIO34 -.->|"Si AO > umbral"| LED
+```
 
 > [!IMPORTANT]
 > Se utiliza **`GPIO 34`** porque pertenece al bloque **ADC1** del ESP32. Los pines del bloque **ADC2** presentan conflictos cuando el módulo Wi-Fi está encendido, mientras que ADC1 funciona sin restricciones junto con Wi-Fi.
